@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DMaker 3D — Order Portal & Studio Dashboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#e6f4ea',
+              100: '#ceead6',
+              400: '#34a853',
+              500: '#1e8e3e',
+              600: '#188038',
+              700: '#137333',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* Custom scrollbar for a clean light theme */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f8f9fa;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #dadce0;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #bdc1c6;
+    }
+    /* Range slider styling */
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1e8e3e;
+      cursor: pointer;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(30, 142, 62, 0.4);
+    }
+  </style>
+</head>
+<body class="bg-[#f8f9fa] text-slate-800 min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-700">
+
+  <!-- Header Navigation -->
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-3 cursor-pointer" id="brandLogo">
+          <div class="w-9 h-9 rounded-lg bg-brand-500 flex items-center justify-center">
+            <i class="fa-solid fa-cubes text-white text-base"></i>
+          </div>
+          <div>
+            <h1 class="text-lg font-semibold tracking-tight text-slate-900 flex items-center gap-1.5">
+              DMaker <span class="text-brand-600">3D</span>
+            </h1>
+            <p class="text-[11px] text-slate-500">Custom 3D Printing Studio</p>
+          </div>
+        </div>
+
+        <!-- View Switcher Tabs & Contact Us -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <nav class="flex items-center bg-slate-100 p-1 rounded-full border border-slate-200">
+            <button
+              id="tabHome"
+              type="button"
+              class="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition-all bg-white text-brand-700 shadow-sm"
+            >
+              <i class="fa-solid fa-house text-xs"></i>
+              <span>Home</span>
+            </button>
+            <button
+              id="tabNewOrder"
+              type="button"
+              class="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition-all text-slate-600 hover:text-slate-900"
+            >
+              <i class="fa-solid fa-plus text-xs"></i>
+              <span>New Order</span>
+            </button>
+            <button
+              id="tabDashboard"
+              type="button"
+              class="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition-all text-slate-600 hover:text-slate-900"
+            >
+              <i class="fa-solid fa-list-check text-xs"></i>
+              <span>Orders</span>
+              <span id="navOrderCount" class="ml-0.5 px-2 py-0.5 text-[11px] rounded-full bg-slate-200 text-slate-700">0</span>
+            </button>
+          </nav>
+
+          <a
+            href="https://wa.me/918509068803?text=Hi%20DMaker%203D%2C%20I%20would%20like%20to%20enquire%20about%20a%203D%20print%20order."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-500 hover:bg-brand-600 text-white text-sm font-medium transition-colors"
+          >
+            <i class="fa-brands fa-whatsapp text-base"></i>
+            <span>Contact Us</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Connection / Error Banner -->
+    <div id="errorBanner" class="hidden mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 flex items-start gap-3">
+      <i class="fa-solid fa-triangle-exclamation text-red-500 mt-0.5"></i>
+      <div class="flex-1 text-sm">
+        <p class="font-semibold text-red-900">Connection Notice</p>
+        <p id="errorBannerText" class="mt-0.5"></p>
+      </div>
+      <button type="button" onclick="document.getElementById('errorBanner').classList.add('hidden')" class="text-red-400 hover:text-red-700">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- ==================== VIEW 0: FRONTPAGE / HOME ==================== -->
+    <section id="viewHome" class="space-y-12 py-4 sm:py-8">
+      <!-- Hero Section -->
+      <div class="text-center max-w-3xl mx-auto space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-brand-50 border border-brand-100 text-brand-700 text-xs font-medium">
+          <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+          Fast, Reliable Custom 3D Printing
+        </div>
+        <h2 class="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
+          Turn your digital ideas into <span class="text-brand-600">real parts.</span>
+        </h2>
+        <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
+          Upload your STL, OBJ, or 3MF file, pick your material and infill, and get precision-printed prototypes, enclosures, and custom parts delivered to you.
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <button
+            type="button"
+            id="heroStartOrderBtn"
+            class="w-full sm:w-auto px-7 py-3 rounded-full bg-brand-500 hover:bg-brand-600 text-white font-medium text-sm shadow-sm transition-colors inline-flex items-center justify-center gap-2"
+          >
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>Start an Order</span>
+          </button>
+          <a
+            href="https://wa.me/918509068803?text=Hi%20DMaker%203D%2C%20I%20would%20like%20a%20quote%20for%20a%203D%20print."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full sm:w-auto px-7 py-3 rounded-full bg-white border border-slate-300 hover:border-brand-500 hover:text-brand-700 text-slate-700 font-medium text-sm transition-colors inline-flex items-center justify-center gap-2"
+          >
+            <i class="fa-brands fa-whatsapp text-brand-600 text-base"></i>
+            <span>Chat on WhatsApp</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- How It Works -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+          <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4 font-semibold">
+            1
+          </div>
+          <h3 class="text-base font-semibold text-slate-900">Upload Your Model</h3>
+          <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
+            Drag and drop your `.STL`, `.OBJ`, `.3MF`, or `.STEP` file directly, or share a cloud link.
+          </p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+          <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4 font-semibold">
+            2
+          </div>
+          <h3 class="text-base font-semibold text-slate-900">Choose Specs</h3>
+          <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
+            Select from PLA, PETG, ABS, TPU, Resin, or Nylon with your preferred color, layer height, and infill.
+          </p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+          <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4 font-semibold">
+            3
+          </div>
+          <h3 class="text-base font-semibold text-slate-900">We Print &amp; Deliver</h3>
+          <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
+            Track your order status live from Pending to Printing to Completed, right in our portal.
+          </p>
+        </div>
+      </div>
+
+      <!-- Materials Strip -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div>
+            <h3 class="text-lg font-semibold text-slate-900">Materials We Print</h3>
+            <p class="text-sm text-slate-500 mt-0.5">Clean finishes for hobbyists, engineers, and businesses.</p>
+          </div>
+          <button
+            type="button"
+            id="heroViewOrdersBtn"
+            class="text-sm font-medium text-brand-600 hover:text-brand-700 inline-flex items-center gap-1.5"
+          >
+            <span>Track existing orders</span>
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-center">
+            <p class="font-semibold text-slate-900 text-sm">PLA</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Prototypes</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-center">
+            <p class="font-semibold text-slate-900 text-sm">PETG</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Functional</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-center">
+            <p class="font-semibold text-slate-900 text-sm">ABS</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Heat Resistant</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-center">
+            <p class="font-semibold text-slate-900 text-sm">TPU</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Flexible</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-center">
+            <p class="font-semibold text-slate-900 text-sm">Resin</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Fine Detail</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-center">
+            <p class="font-semibold text-slate-900 text-sm">Nylon</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Industrial</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom WhatsApp CTA -->
+      <div class="bg-brand-50 border border-brand-100 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-center sm:text-left">
+          <h3 class="text-lg font-semibold text-slate-900">Have a custom request or bulk order?</h3>
+          <p class="text-sm text-slate-600 mt-1">Message us directly on WhatsApp for quick quotes and guidance.</p>
+        </div>
+        <a
+          href="https://wa.me/918509068803?text=Hi%20DMaker%203D%2C%20I%20have%20a%20custom%203D%20printing%20request."
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-6 py-2.5 rounded-full bg-brand-500 hover:bg-brand-600 text-white text-sm font-medium transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+        >
+          <i class="fa-brands fa-whatsapp text-base"></i>
+          <span>+91 85090 68803</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1: NEW ORDER FORM ==================== -->
+    <section id="viewNewOrder" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+        <div class="mb-6">
+          <h2 class="text-xl font-semibold text-slate-900">Place a 3D Print Order</h2>
+          <p class="text-sm text-slate-500 mt-1">Fill in your details and print specifications below.</p>
+        </div>
+
+        <form id="orderForm" class="space-y-6">
+          <!-- Customer Details -->
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-brand-700 mb-3">Customer Information</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="customerName" class="block text-sm font-medium text-slate-700 mb-1.5">
+                  Full Name <span class="text-red-500">*</span>
+                </label>
+                <input
+                  id="customerName"
+                  type="text"
+                  required
+                  placeholder="e.g., Rahul Sharma"
+                  class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition"
+                />
+              </div>
+              <div>
+                <label for="customerPhone" class="block text-sm font-medium text-slate-700 mb-1.5">
+                  Phone / WhatsApp <span class="text-red-500">*</span>
+                </label>
+                <input
+                  id="customerPhone"
+                  type="tel"
+                  required
+                  placeholder="e.g., 9876543210"
+                  class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition"
+                />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="customerEmail" class="block text-sm font-medium text-slate-700 mb-1.5">
+                  Email <span class="text-slate-400 text-xs font-normal">(Optional)</span>
+                </label>
+                <input
+                  id="customerEmail"
+                  type="email"
+                  placeholder="e.g., rahul@example.com"
+                  class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Print Specifications -->
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-brand-700 mb-3">Print Specifications</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2">
+                <label for="partName" class="block text-sm font-medium text-slate-700 mb-1.5">
+                  Part / Project Name <span class="text-red-500">*</span>
+                </label>
+                <input
+                  id="partName"
+                  type="text"
+                  required
+                  placeholder="e.g., Raspberry Pi Enclosure"
+                  class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition"
+                />
+              </div>
+              <div>
+                <label for="material" class="block text-sm font-medium text-slate-700 mb-1.5">Material</label>
+                <select
+                  id="material"
+                  class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition"
+                >
+                  <option value="PLA">PLA</option>
+                  <option value="PETG">PETG</option>
+                  <option value="ABS">ABS</option>
+                  <option value="TPU">TPU (Flexible)</option>
+                  <option value="Resin">Resin</option>
+                  <option value="Nylon">Nylon</option>
+                </select>
+              </div>
+              <div>
+                <label for="color" class="block text-sm font-medium text-slate-700 mb-1.5">Color Preference</label>
+                <select
+                  id="color"
+                  class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition"
+                >
+                  <option value="Black">Black</option>
+                  <option value="White">White</option>
+                  <option value="Grey">Grey</option>
+                  <option value="Red">Red</option>
+                  <option value="Blue">Blue</option>
+                  <option value="Green">Green</option>
+                  <option value="Orange">Orange</option>
+                  <option value="Clear">Clear / Translucent</option>
+                  <option value="Custom">Custom (Specify in notes)</option>
+                </select>
+              </div>
+              <div>
+                <label for="layerHeight" class="block text-sm font-medium text-slate-700 mb-1.5">Layer Height / Quality</label>
+                <select
+                  id="layerHeight"
+                  class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition"
+                >
+                  <option value="0.12mm High Detail">0.12mm — High Detail</option>
+                  <option value="0.20mm Standard" selected>0.20mm — Standard</option>
+                  <option value="0.28mm Draft">0.28mm — Draft / Fast</option>
+                </select>
+              </div>
+              <div>
+                <label for="quantity" class="block text-sm font-medium text-slate-700 mb-1.5">Quantity</label>
+                <input
+                  id="quantity"
+                  type="number"
+                  min="1"
+                  value="1"
+                  required
+                  class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition"
+                />
+              </div>
+              <!-- Infill Slider -->
+              <div class="sm:col-span-2 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div class="flex items-center justify-between mb-2">
+                  <label for="infill" class="text-sm font-medium text-slate-700">Infill Density</label>
+                  <span id="infillValue" class="text-xs font-semibold text-brand-700 bg-brand-50 border border-brand-100 px-2.5 py-0.5 rounded-full">20%</span>
+                </div>
+                <input
+                  id="infill"
+                  type="range"
+                  min="10"
+                  max="100"
+                  step="5"
+                  value="20"
+                  class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer"
+                />
+                <div class="flex justify-between text-[11px] text-slate-500 mt-1.5">
+                  <span>10% (Light)</span>
+                  <span>50% (Strong)</span>
+                  <span>100% (Solid)</span>
+                </div>
+              </div>
+
+              <div>
+                <label for="estimatedPrice" class="block text-sm font-medium text-slate-700 mb-1.5">
+                  Estimated Quote (₹) <span class="text-slate-400 text-xs font-normal">(Optional)</span>
+                </label>
+                <input
+                  id="estimatedPrice"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="e.g., 450"
+                  class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition"
+                />
+              </div>
+
+              <div>
+                <label for="modelLink" class="block text-sm font-medium text-slate-700 mb-1.5">
+                  3D Model Link <span class="text-slate-400 text-xs font-normal">(Optional)</span>
+                </label>
+                <input
+                  id="modelLink"
+                  type="url"
+                  placeholder="https://drive.google.com/..."
+                  class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition"
+                />
+              </div>
+
+              <!-- 3D Model File Upload -->
+              <div class="sm:col-span-2">
+                <label for="modelFile" class="block text-sm font-medium text-slate-700 mb-1.5">
+                  Upload 3D Model File <span class="text-slate-400 text-xs font-normal">(.STL, .OBJ, .3MF, .STEP, .ZIP)</span>
+                </label>
+                <div
+                  id="dropZone"
+                  class="relative flex flex-col items-center justify-center p-5 border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-xl bg-slate-50 transition cursor-pointer text-center"
+                >
+                  <input
+                    id="modelFile"
+                    type="file"
+                    accept=".stl,.obj,.3mf,.step,.stp,.iges,.igs,.zip"
+                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                  />
+                  <i class="fa-solid fa-cloud-arrow-up text-2xl text-brand-500 mb-2"></i>
+                  <p id="fileLabel" class="text-sm text-slate-700 font-medium">
+                    Click to browse or drag &amp; drop your 3D file
+                  </p>
+                  <p id="fileSubLabel" class="text-xs text-slate-500 mt-1">
+                    Uploads directly to Google Drive (no paid plan needed)
+                  </p>
+                  <button
+                    id="clearFileBtn"
+                    type="button"
+                    class="hidden mt-2 text-xs text-red-600 hover:text-red-700 underline relative z-10"
+                  >
+                    Remove file
+                  </button>
+                </div>
+                <!-- Upload Progress Bar -->
+                <div id="uploadProgressWrap" class="hidden mt-2">
+                  <div class="flex justify-between text-xs text-slate-600 mb-1">
+                    <span>Uploading...</span>
+                    <span id="uploadProgressText">0%</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="uploadProgressBar" class="h-full bg-brand-500 transition-all duration-150" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="notes" class="block text-sm font-medium text-slate-700 mb-1.5">
+                  Additional Notes
+                </label>
+                <textarea
+                  id="notes"
+                  rows="3"
+                  placeholder="Supports, orientation, custom color, or deadline..."
+                  class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition resize-none"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-slate-500 flex items-center gap-1.5">
+              <i class="fa-solid fa-circle-check text-brand-500"></i>
+              Saved directly to collection <code class="text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">order</code>
+            </p>
+            <button
+              id="submitOrderBtn"
+              type="submit"
+              class="w-full sm:w-auto px-7 py-2.5 rounded-full bg-brand-500 hover:bg-brand-600 text-white font-medium text-sm shadow-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <i class="fa-solid fa-paper-plane text-xs"></i>
+              <span>Submit Order</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Sidebar Info Card -->
+      <aside class="lg:col-span-4 space-y-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <h3 class="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-circle-info text-brand-500"></i> Material Guide
+          </h3>
+          <ul class="space-y-2.5 text-sm">
+            <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="font-medium text-slate-900">PLA</span>
+              <p class="text-xs text-slate-500 mt-0.5">Prototypes, figurines, enclosures, indoor parts.</p>
+            </li>
+            <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="font-medium text-slate-900">PETG</span>
+              <p class="text-xs text-slate-500 mt-0.5">Durable, weather-resistant, mechanical parts.</p>
+            </li>
+            <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="font-medium text-slate-900">ABS / Nylon</span>
+              <p class="text-xs text-slate-500 mt-0.5">High heat resistance and tough gears.</p>
+            </li>
+            <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="font-medium text-slate-900">Resin</span>
+              <p class="text-xs text-slate-500 mt-0.5">Ultra-smooth finish for intricate models.</p>
+            </li>
+          </ul>
+        </div>
+
+        <div class="bg-brand-50 border border-brand-100 rounded-2xl p-5">
+          <h3 class="text-sm font-semibold text-brand-700 mb-1.5 flex items-center gap-2">
+            <i class="fa-brands fa-whatsapp text-base"></i> Need Help?
+          </h3>
+          <p class="text-xs text-slate-700 leading-relaxed mb-3">
+            Have questions about materials, pricing, or urgent prints? Chat with us directly on WhatsApp.
+          </p>
+          <a
+            href="https://wa.me/918509068803?text=Hi%20DMaker%203D%2C%20I%20have%20a%20question%20about%203D%20printing."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-brand-100 hover:bg-brand-100/60 text-brand-700 text-xs font-medium transition"
+          >
+            <i class="fa-brands fa-whatsapp"></i>
+            <span>+91 85090 68803</span>
+          </a>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ==================== VIEW 2: ORDERS DASHBOARD ==================== -->
+    <section id="viewDashboard" class="hidden space-y-5">
+      <!-- Summary Stats Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total</p>
+            <i class="fa-solid fa-layer-group text-slate-400"></i>
+          </div>
+          <p id="statTotal" class="text-2xl font-semibold text-slate-900 mt-2">0</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-medium text-amber-600 uppercase tracking-wider">Pending</p>
+            <i class="fa-regular fa-clock text-amber-500"></i>
+          </div>
+          <p id="statPending" class="text-2xl font-semibold text-slate-900 mt-2">0</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-medium text-blue-600 uppercase tracking-wider">Printing</p>
+            <i class="fa-solid fa-gear fa-spin text-blue-500"></i>
+          </div>
+          <p id="statPrinting" class="text-2xl font-semibold text-slate-900 mt-2">0</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-medium text-brand-600 uppercase tracking-wider">Completed</p>
+            <i class="fa-solid fa-circle-check text-brand-500"></i>
+          </div>
+          <p id="statCompleted" class="text-2xl font-semibold text-slate-900 mt-2">0</p>
+        </div>
+      </div>
+
+      <!-- Controls Bar -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between shadow-sm">
+        <div class="relative flex-1 max-w-md">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search customer, part, phone, or material..."
+            class="w-full pl-9 pr-4 py-2 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white"
+          />
+        </div>
+        <div class="flex items-center gap-3">
+          <select
+            id="statusFilter"
+            class="px-3.5 py-2 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500"
+          >
+            <option value="All">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Printing">Printing</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Orders Table / List -->
+      <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+        <div id="ordersLoading" class="p-12 text-center text-slate-500">
+          <i class="fa-solid fa-spinner fa-spin text-2xl text-brand-500 mb-3"></i>
+          <p class="text-sm">Loading orders...</p>
+        </div>
+
+        <div id="ordersEmpty" class="hidden p-12 text-center text-slate-500">
+          <i class="fa-solid fa-box-open text-4xl text-slate-300 mb-3"></i>
+          <p class="text-sm font-medium text-slate-700">No orders found</p>
+          <p class="text-xs text-slate-400 mt-1">Submitted orders will appear here in real time.</p>
+        </div>
+
+        <div id="ordersTableWrap" class="hidden overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="px-5 py-3">Order / Part</th>
+                <th class="px-5 py-3">Customer</th>
+                <th class="px-5 py-3">Print Specs</th>
+                <th class="px-5 py-3">Qty & Quote</th>
+                <th class="px-5 py-3">Status</th>
+                <th class="px-5 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody" class="divide-y divide-slate-100 text-sm">
+              <!-- Populated dynamically via Firestore onSnapshot -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
+    DMaker 3D &copy; 2026 &mdash;
+    <a href="https://wa.me/918509068803" target="_blank" rel="noopener noreferrer" class="text-brand-600 hover:underline font-medium">
+      WhatsApp: +91 85090 68803
+    </a>
+  </footer>
+
+  <!-- Success Modal -->
+  <div id="successModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 shadow-xl text-center">
+      <div class="w-12 h-12 mx-auto rounded-full bg-brand-50 border border-brand-100 flex items-center justify-center mb-4">
+        <i class="fa-solid fa-check text-xl text-brand-600"></i>
+      </div>
+      <h3 class="text-lg font-semibold text-slate-900">Order Submitted!</h3>
+      <p class="text-sm text-slate-500 mt-1.5">
+        Your 3D print order has been saved to our queue.
+      </p>
+      <div class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200">
+        <p class="text-[11px] text-slate-500 uppercase tracking-wider">Order ID</p>
+        <p id="modalOrderId" class="text-sm font-mono font-semibold text-brand-700 mt-0.5 break-all"></p>
+      </div>
+      <div class="mt-6 flex gap-3">
+        <button
+          type="button"
+          id="closeSuccessModalBtn"
+          class="flex-1 py-2 px-4 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-medium transition"
+        >
+          New Order
+        </button>
+        <button
+          type="button"
+          id="viewOrdersFromModalBtn"
+          class="flex-1 py-2 px-4 rounded-full bg-brand-500 hover:bg-brand-600 text-white text-sm font-medium transition"
+        >
+          View Orders
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-sm w-full p-6 shadow-xl">
+      <div class="flex items-center gap-2.5 text-red-600 mb-2">
+        <i class="fa-solid fa-trash-can text-lg"></i>
+        <h3 class="text-base font-semibold text-slate-900">Delete Order?</h3>
+      </div>
+      <p class="text-sm text-slate-500">
+        This will permanently remove this order from Firestore. This action cannot be undone.
+      </p>
+      <div class="mt-6 flex justify-end gap-2">
+        <button
+          type="button"
+          id="cancelDeleteBtn"
+          class="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          id="confirmDeleteBtn"
+          class="px-4 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white text-sm font-medium transition"
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Details Modal -->
+  <div id="detailsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-6 shadow-xl">
+      <div class="flex items-start justify-between border-b border-slate-100 pb-3 mb-4">
+        <div>
+          <h3 id="detailPartName" class="text-base font-semibold text-slate-900"></h3>
+          <p id="detailOrderId" class="text-xs font-mono text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" id="closeDetailsModalBtn" class="text-slate-400 hover:text-slate-700 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div id="detailsModalContent" class="space-y-3 text-sm"></div>
+      <div class="mt-6 flex justify-end">
+        <button
+          type="button"
+          id="closeDetailsModalBtnBottom"
+          class="px-5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-medium transition"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    // Import the functions you need from the SDKs you need
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      doc,
+      updateDoc,
+      deleteDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyAr_7130w6DmGS1iO3en8HHAPZI55kT9f4",
+      authDomain: "dmaker-f9270.firebaseapp.com",
+      projectId: "dmaker-f9270",
+      storageBucket: "dmaker-f9270.firebasestorage.app",
+      messagingSenderId: "1044195142804",
+      appId: "1:1044195142804:web:27fc341f159ae621ee5881",
+      measurementId: "G-97YN8WLEEW"
+    };
+
+    // Paste your deployed Google Apps Script Web App URL here to enable direct Google Drive uploads
+    const GOOGLE_DRIVE_SCRIPT_URL = "https://script.google.com/macros/sAKfycbx2uvts70z-pThfm1i1ee-6bg8O4BXKHnoUksv7zTwa7cSE-hRKUqbbECWCtjnSq28K/exec";
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (e) { console.warn("Analytics skipped:", e); }
+    const db = getFirestore(app);
+
+    // Root-level collection reference: `order`
+    const ordersCol = collection(db, "order");
+
+    // App state
+    let allOrders = [];
+    let pendingDeleteId = null;
+
+    // UI Elements
+    const brandLogo = document.getElementById("brandLogo");
+    const tabHome = document.getElementById("tabHome");
+    const tabNewOrder = document.getElementById("tabNewOrder");
+    const tabDashboard = document.getElementById("tabDashboard");
+    const viewHome = document.getElementById("viewHome");
+    const viewNewOrder = document.getElementById("viewNewOrder");
+    const viewDashboard = document.getElementById("viewDashboard");
+    const heroStartOrderBtn = document.getElementById("heroStartOrderBtn");
+    const heroViewOrdersBtn = document.getElementById("heroViewOrdersBtn");
+    const navOrderCount = document.getElementById("navOrderCount");
+
+    const orderForm = document.getElementById("orderForm");
+    const submitOrderBtn = document.getElementById("submitOrderBtn");
+    const infillInput = document.getElementById("infill");
+    const infillValue = document.getElementById("infillValue");
+
+    // File upload elements
+    const modelFileInput = document.getElementById("modelFile");
+    const dropZone = document.getElementById("dropZone");
+    const fileLabel = document.getElementById("fileLabel");
+    const fileSubLabel = document.getElementById("fileSubLabel");
+    const clearFileBtn = document.getElementById("clearFileBtn");
+    const uploadProgressWrap = document.getElementById("uploadProgressWrap");
+    const uploadProgressBar = document.getElementById("uploadProgressBar");
+    const uploadProgressText = document.getElementById("uploadProgressText");
+
+    const searchInput = document.getElementById("searchInput");
+    const statusFilter = document.getElementById("statusFilter");
+    const ordersLoading = document.getElementById("ordersLoading");
+    const ordersEmpty = document.getElementById("ordersEmpty");
+    const ordersTableWrap = document.getElementById("ordersTableWrap");
+    const ordersTableBody = document.getElementById("ordersTableBody");
+
+    const statTotal = document.getElementById("statTotal");
+    const statPending = document.getElementById("statPending");
+    const statPrinting = document.getElementById("statPrinting");
+    const statCompleted = document.getElementById("statCompleted");
+
+    const errorBanner = document.getElementById("errorBanner");
+    const errorBannerText = document.getElementById("errorBannerText");
+
+    // Modals
+    const successModal = document.getElementById("successModal");
+    const modalOrderId = document.getElementById("modalOrderId");
+    const deleteModal = document.getElementById("deleteModal");
+    const detailsModal = document.getElementById("detailsModal");
+
+    // Helpers
+    function showError(message) {
+      errorBannerText.textContent = message;
+      errorBanner.classList.remove("hidden");
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function formatTimestamp(ts) {
+      if (!ts) return "Just now";
+      try {
+        const date = ts.toDate ? ts.toDate() : new Date(ts);
+        return date.toLocaleString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      } catch {
+        return "—";
+      }
+    }
+
+    function getStatusBadgeClass(status) {
+      switch (status) {
+        case "Printing":
+          return "bg-blue-50 text-blue-700 border-blue-200";
+        case "Completed":
+          return "bg-brand-50 text-brand-700 border-brand-200";
+        case "Cancelled":
+          return "bg-red-50 text-red-700 border-red-200";
+        default:
+          return "bg-amber-50 text-amber-700 border-amber-200";
+      }
+    }
+
+    // Tab switching
+    function switchTab(tab) {
+      const views = {
+        home: viewHome,
+        new: viewNewOrder,
+        dashboard: viewDashboard
+      };
+      const tabs = {
+        home: tabHome,
+        new: tabNewOrder,
+        dashboard: tabDashboard
+      };
+
+      Object.keys(views).forEach(key => {
+        if (key === tab) {
+          views[key].classList.remove("hidden");
+          tabs[key].classList.add("bg-white", "text-brand-700", "shadow-sm");
+          tabs[key].classList.remove("text-slate-600", "hover:text-slate-900");
+        } else {
+          views[key].classList.add("hidden");
+          tabs[key].classList.remove("bg-white", "text-brand-700", "shadow-sm");
+          tabs[key].classList.add("text-slate-600", "hover:text-slate-900");
+        }
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    brandLogo.addEventListener("click", () => switchTab("home"));
+    tabHome.addEventListener("click", () => switchTab("home"));
+    tabNewOrder.addEventListener("click", () => switchTab("new"));
+    tabDashboard.addEventListener("click", () => switchTab("dashboard"));
+    heroStartOrderBtn.addEventListener("click", () => switchTab("new"));
+    heroViewOrdersBtn.addEventListener("click", () => switchTab("dashboard"));
+
+    // Infill slider label update
+    infillInput.addEventListener("input", () => {
+      infillValue.textContent = `${infillInput.value}%`;
+    });
+
+    // File size formatter
+    function formatFileSize(bytes) {
+      if (!bytes) return "0 B";
+      const k = 1024;
+      const sizes = ["B", "KB", "MB", "GB"];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return `${(bytes / Math.pow(k, i)).toFixed(2)} ${sizes[i]}`;
+    }
+
+    function updateFileUI(file) {
+      if (file) {
+        fileLabel.textContent = file.name;
+        fileLabel.classList.add("text-brand-700");
+        fileSubLabel.textContent = `Size: ${formatFileSize(file.size)}`;
+        clearFileBtn.classList.remove("hidden");
+        dropZone.classList.add("border-brand-500", "bg-brand-50/40");
+      } else {
+        modelFileInput.value = "";
+        fileLabel.textContent = "Click to browse or drag & drop your 3D file";
+        fileLabel.classList.remove("text-brand-700");
+        fileSubLabel.textContent = "Uploads directly to Google Drive (no paid plan needed)";
+        clearFileBtn.classList.add("hidden");
+        dropZone.classList.remove("border-brand-500", "bg-brand-50/40");
+        uploadProgressWrap.classList.add("hidden");
+        uploadProgressBar.style.width = "0%";
+        uploadProgressText.textContent = "0%";
+      }
+    }
+
+    modelFileInput.addEventListener("change", () => {
+      updateFileUI(modelFileInput.files[0] || null);
+    });
+
+    clearFileBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      updateFileUI(null);
+    });
+
+    ["dragenter", "dragover"].forEach(evt => {
+      dropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropZone.classList.add("border-brand-500");
+      });
+    });
+
+    ["dragleave", "drop"].forEach(evt => {
+      dropZone.addEventListener(evt, () => {
+        if (!modelFileInput.files.length) {
+          dropZone.classList.remove("border-brand-500");
+        }
+      });
+    });
+
+    // Helper: convert File to Base64 string for Google Apps Script upload
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onerror = (err) => reject(err);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadModelFile(file) {
+      if (!GOOGLE_DRIVE_SCRIPT_URL) {
+        throw new Error(
+          "Google Drive upload URL is not set yet. Paste your Google Apps Script Web App URL into GOOGLE_DRIVE_SCRIPT_URL, or use the '3D Model Link' field above."
+        );
+      }
+
+      uploadProgressWrap.classList.remove("hidden");
+      uploadProgressBar.style.width = "35%";
+      uploadProgressText.textContent = "Preparing...";
+
+      const base64Data = await fileToBase64(file);
+
+      uploadProgressBar.style.width = "70%";
+      uploadProgressText.textContent = "Uploading to Drive...";
+
+      const res = await fetch(GOOGLE_DRIVE_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          fileName: `${Date.now()}_${file.name}`,
+          mimeType: file.type || "application/octet-stream",
+          base64: base64Data
+        })
+      });
+
+      const data = await res.json();
+      if (!data || !data.url) {
+        throw new Error(data?.error || "Google Drive upload failed.");
+      }
+
+      uploadProgressBar.style.width = "100%";
+      uploadProgressText.textContent = "100%";
+
+      return { url: data.url, fileName: file.name, fileSize: file.size };
+    }
+
+    // Submit New Order
+    orderForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      submitOrderBtn.disabled = true;
+
+      let uploadedFileUrl = "";
+      let modelFileName = "";
+      let modelFileSize = null;
+      const selectedFile = modelFileInput.files[0];
+
+      try {
+        if (selectedFile) {
+          submitOrderBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up fa-bounce"></i><span>Uploading File...</span>`;
+          const uploadRes = await uploadModelFile(selectedFile);
+          uploadedFileUrl = uploadRes.url;
+          modelFileName = uploadRes.fileName;
+          modelFileSize = uploadRes.fileSize;
+        }
+
+        submitOrderBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Saving Order...</span>`;
+
+        const manualLink = document.getElementById("modelLink").value.trim();
+
+        const orderData = {
+          customerName: document.getElementById("customerName").value.trim(),
+          customerPhone: document.getElementById("customerPhone").value.trim(),
+          customerEmail: document.getElementById("customerEmail").value.trim() || "",
+          partName: document.getElementById("partName").value.trim(),
+          material: document.getElementById("material").value,
+          color: document.getElementById("color").value,
+          layerHeight: document.getElementById("layerHeight").value,
+          infill: Number(infillInput.value),
+          quantity: Number(document.getElementById("quantity").value) || 1,
+          estimatedPrice: document.getElementById("estimatedPrice").value
+            ? Number(document.getElementById("estimatedPrice").value)
+            : null,
+          modelLink: uploadedFileUrl || manualLink || "",
+          modelFileName,
+          modelFileSize,
+          notes: document.getElementById("notes").value.trim() || "",
+          status: "Pending",
+          createdAt: serverTimestamp()
+        };
+
+        const docRef = await addDoc(ordersCol, orderData);
+        modalOrderId.textContent = docRef.id;
+        successModal.classList.remove("hidden");
+        orderForm.reset();
+        infillValue.textContent = "20%";
+        updateFileUI(null);
+      } catch (err) {
+        console.error("Error adding order:", err);
+        showError(`Failed to save order / upload file: ${err.message || err}`);
+      } finally {
+        submitOrderBtn.disabled = false;
+        submitOrderBtn.innerHTML = `<i class="fa-solid fa-paper-plane text-xs"></i><span>Submit Order</span>`;
+      }
+    });
+
+    // Modal Actions
+    document.getElementById("closeSuccessModalBtn").addEventListener("click", () => {
+      successModal.classList.add("hidden");
+    });
+    document.getElementById("viewOrdersFromModalBtn").addEventListener("click", () => {
+      successModal.classList.add("hidden");
+      switchTab("dashboard");
+    });
+    document.getElementById("cancelDeleteBtn").addEventListener("click", () => {
+      pendingDeleteId = null;
+      deleteModal.classList.add("hidden");
+    });
+    document.getElementById("confirmDeleteBtn").addEventListener("click", async () => {
+      if (!pendingDeleteId) return;
+      try {
+        await deleteDoc(doc(db, "order", pendingDeleteId));
+      } catch (err) {
+        console.error("Error deleting order:", err);
+        showError(`Failed to delete order: ${err.message || err}`);
+      } finally {
+        pendingDeleteId = null;
+        deleteModal.classList.add("hidden");
+      }
+    });
+    document.getElementById("closeDetailsModalBtn").addEventListener("click", () => detailsModal.classList.add("hidden"));
+    document.getElementById("closeDetailsModalBtnBottom").addEventListener("click", () => detailsModal.classList.add("hidden"));
+
+    // Render Orders Table
+    function renderOrders() {
+      const search = searchInput.value.trim().toLowerCase();
+      const filter = statusFilter.value;
+
+      // Update summary counts
+      statTotal.textContent = allOrders.length;
+      navOrderCount.textContent = allOrders.length;
+      statPending.textContent = allOrders.filter(o => (o.status || "Pending") === "Pending").length;
+      statPrinting.textContent = allOrders.filter(o => o.status === "Printing").length;
+      statCompleted.textContent = allOrders.filter(o => o.status === "Completed").length;
+
+      const filtered = allOrders.filter(o => {
+        const matchesStatus = filter === "All" || (o.status || "Pending") === filter;
+        const haystack = [
+          o.id,
+          o.customerName,
+          o.customerPhone,
+          o.partName,
+          o.material,
+          o.color
+        ].join(" ").toLowerCase();
+        const matchesSearch = !search || haystack.includes(search);
+        return matchesStatus && matchesSearch;
+      });
+
+      ordersLoading.classList.add("hidden");
+
+      if (filtered.length === 0) {
+        ordersEmpty.classList.remove("hidden");
+        ordersTableWrap.classList.add("hidden");
+        return;
+      }
+
+      ordersEmpty.classList.add("hidden");
+      ordersTableWrap.classList.remove("hidden");
+
+      ordersTableBody.innerHTML = filtered.map(order => {
+        const status = order.status || "Pending";
+        const badgeClass = getStatusBadgeClass(status);
+        const quoteText = order.estimatedPrice != null ? `₹${order.estimatedPrice}` : "—";
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-5 py-4 align-top">
+              <p class="font-medium text-slate-900">${escapeHtml(order.partName || "Untitled Part")}</p>
+              <p class="text-xs font-mono text-slate-400 mt-0.5">#${escapeHtml(order.id.slice(0, 8))}</p>
+              <p class="text-[11px] text-slate-400 mt-1">${escapeHtml(formatTimestamp(order.createdAt))}</p>
+            </td>
+            <td class="px-5 py-4 align-top">
+              <p class="font-medium text-slate-800">${escapeHtml(order.customerName || "—")}</p>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(order.customerPhone || "")}</p>
+              ${order.customerEmail ? `<p class="text-xs text-slate-400 mt-0.5">${escapeHtml(order.customerEmail)}</p>` : ""}
+            </td>
+            <td class="px-5 py-4 align-top">
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">${escapeHtml(order.material || "PLA")}</span>
+                <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">${escapeHtml(order.color || "Any")}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1.5">${escapeHtml(order.layerHeight || "0.20mm")} &bull; ${order.infill ?? 20}% infill</p>
+            </td>
+            <td class="px-5 py-4 align-top">
+              <p class="text-slate-800 font-medium">Qty: ${order.quantity || 1}</p>
+              <p class="text-xs text-brand-700 font-semibold mt-0.5">${quoteText}</p>
+            </td>
+            <td class="px-5 py-4 align-top">
+              <select
+                data-status-id="${escapeHtml(order.id)}"
+                class="status-select text-xs font-semibold px-2.5 py-1.5 rounded-full border cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 ${badgeClass}"
+              >
+                <option value="Pending" ${status === "Pending" ? "selected" : ""}>Pending</option>
+                <option value="Printing" ${status === "Printing" ? "selected" : ""}>Printing</option>
+                <option value="Completed" ${status === "Completed" ? "selected" : ""}>Completed</option>
+                <option value="Cancelled" ${status === "Cancelled" ? "selected" : ""}>Cancelled</option>
+              </select>
+            </td>
+            <td class="px-5 py-4 align-top text-right whitespace-nowrap">
+              <button
+                type="button"
+                data-view-id="${escapeHtml(order.id)}"
+                title="View details"
+                class="view-btn p-2 rounded-lg text-slate-400 hover:text-brand-700 hover:bg-brand-50 transition"
+              >
+                <i class="fa-regular fa-eye"></i>
+              </button>
+              <button
+                type="button"
+                data-delete-id="${escapeHtml(order.id)}"
+                title="Delete order"
+                class="delete-btn p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition ml-1"
+              >
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      // Bind inline status updates
+      document.querySelectorAll(".status-select").forEach(sel => {
+        sel.addEventListener("change", async (e) => {
+          const id = e.target.getAttribute("data-status-id");
+          const newStatus = e.target.value;
+          try {
+            await updateDoc(doc(db, "order", id), { status: newStatus });
+          } catch (err) {
+            console.error("Failed to update status:", err);
+            showError(`Failed to update status: ${err.message || err}`);
+          }
+        });
+      });
+
+      // Bind view details buttons
+      document.querySelectorAll(".view-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-view-id");
+          const order = allOrders.find(o => o.id === id);
+          if (!order) return;
+          document.getElementById("detailPartName").textContent = order.partName || "Untitled Part";
+          document.getElementById("detailOrderId").textContent = `Order ID: ${order.id}`;
+          document.getElementById("detailsModalContent").innerHTML = `
+            <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div><p class="text-xs text-slate-500">Customer</p><p class="text-slate-900 font-medium">${escapeHtml(order.customerName)}</p></div>
+              <div><p class="text-xs text-slate-500">Phone</p><p class="text-slate-900 font-medium">${escapeHtml(order.customerPhone)}</p></div>
+              <div><p class="text-xs text-slate-500">Material</p><p class="text-slate-800">${escapeHtml(order.material)}</p></div>
+              <div><p class="text-xs text-slate-500">Color</p><p class="text-slate-800">${escapeHtml(order.color)}</p></div>
+              <div><p class="text-xs text-slate-500">Layer Height</p><p class="text-slate-800">${escapeHtml(order.layerHeight)}</p></div>
+              <div><p class="text-xs text-slate-500">Infill</p><p class="text-slate-800">${order.infill ?? 20}%</p></div>
+              <div><p class="text-xs text-slate-500">Quantity</p><p class="text-slate-800">${order.quantity || 1}</p></div>
+              <div><p class="text-xs text-slate-500">Quote</p><p class="text-brand-700 font-semibold">${order.estimatedPrice != null ? "₹" + order.estimatedPrice : "Not specified"}</p></div>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500 mb-1">3D Model File / Link</p>
+              ${order.modelLink
+                ? `<a href="${escapeHtml(order.modelLink)}" target="_blank" rel="noopener noreferrer" class="text-brand-600 hover:underline break-all flex items-center gap-1.5 font-medium">
+                     <i class="fa-solid ${order.modelFileName ? 'fa-file-arrow-down' : 'fa-up-right-from-square'} text-xs"></i>
+                     ${escapeHtml(order.modelFileName || order.modelLink)}
+                   </a>
+                   ${order.modelFileSize ? `<p class="text-xs text-slate-500 mt-0.5">File size: ${formatFileSize(order.modelFileSize)}</p>` : ""}`
+                : `<p class="text-slate-400 italic">No file or link provided</p>`
+              }
+            </div>
+            <div>
+              <p class="text-xs text-slate-500 mb-1">Additional Notes</p>
+              <p class="text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 whitespace-pre-wrap">${escapeHtml(order.notes || "No additional notes.")}</p>
+            </div>
+          `;
+          detailsModal.classList.remove("hidden");
+        });
+      });
+
+      // Bind delete buttons
+      document.querySelectorAll(".delete-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          pendingDeleteId = btn.getAttribute("data-delete-id");
+          deleteModal.classList.remove("hidden");
+        });
+      });
+    }
+
+    searchInput.addEventListener("input", renderOrders);
+    statusFilter.addEventListener("change", renderOrders);
+
+    // Real-time Firestore listener on root-level `order` collection
+    const q = query(ordersCol, orderBy("createdAt", "desc"));
+    onSnapshot(
+      q,
+      (snapshot) => {
+        allOrders = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderOrders();
+      },
+      (err) => {
+        console.error("Firestore listener error:", err);
+        ordersLoading.classList.add("hidden");
+        showError(`Unable to listen to Firestore 'order' collection: ${err.message || err}`);
+      }
+    );
+  </script>
+</body>
+</html>
